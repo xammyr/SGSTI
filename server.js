@@ -58,8 +58,8 @@ app.use('/reports', requireLogin, perm.require('dashboard'), require('./routes/r
 app.use((req, res) => res.status(404).render('error', { message: 'Página no encontrada.' }));
 
 const PORT = process.env.PORT || 3000;
-if (require.main === module) {
-  app.listen(PORT, () => console.log(`SGSTI-INDRA escuchando en http://localhost:${PORT}`));
-}
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+});
 
 module.exports = { app, requireLogin, requireRole };

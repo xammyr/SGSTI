@@ -1,0 +1,25 @@
+<%- include('../partials/header', { title: ci.codigo }) %>
+<h1><%= ci.codigo %> — <%= ci.nombre %></h1>
+<div class="card">
+  <p><strong>Tipo:</strong> <%= ci.tipo %> &nbsp; <strong>Estado:</strong> <%= ci.estado %></p>
+  <p><strong>Descripción:</strong> <%= ci.descripcion %></p>
+  <p><strong>Responsable:</strong> <%= ci.responsable %> &nbsp; <strong>Servicio:</strong> <%= ci.servicio %></p>
+</div>
+<h3>Historial de tickets asociados</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Código</th><th>Título</th><th>Prioridad</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+    <% tickets.forEach(t => { %>
+    <tr>
+      <td><%= t.codigo %></td><td><%= t.titulo %></td>
+      <td><span class="badge badge-<%= t.prioridad %>"><%= t.prioridad %></span></td>
+      <td><span class="badge badge-estado <%= t.estado %>"><%= t.estado %></span></td>
+      <td><a href="/tickets/<%= t.id %>">Ver</a></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+<p><a href="/cmdb">&larr; Volver</a></p>
+<%- include('../partials/footer') %>

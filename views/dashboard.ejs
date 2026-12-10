@@ -1,0 +1,59 @@
+<%- include('partials/header', { title: 'Dashboard KPI' }) %>
+<div class="page-heading"><div><h1>Dashboard de Indicadores</h1><p class="muted">Indicadores operativos calculados con los registros disponibles en SQLite. Sin datos simulados.</p></div>
+  <div class="report-actions"><a class="btn small" href="/reports/tickets.csv?year=<%= kpi.selected.year %>&month=<%= kpi.selected.month %>">Exportar CSV</a><a class="btn small secondary" href="/reports/pdf?year=<%= kpi.selected.year %>&month=<%= kpi.selected.month %>" target="_blank">Reporte PDF</a></div>
+</div>
+<form class="filter-panel" method="GET" action="/">
+  <label>Mes <select name="month"><% for(let m=1;m<=12;m++){ %><option value="<%= m %>" <%= kpi.selected.month===m?'selected':'' %>><%= new Date(Date.UTC(2020,m-1,1)).toLocaleDateString('es-PE',{month:'long',timeZone:'UTC'}) %></option><% } %></select></label>
+  <label>Año <select name="year"><% kpi.years.forEach(y=>{ %><option value="<%= y %>" <%= kpi.selected.year===y?'selected':'' %>><%= y %></option><% }) %></select></label>
+  <button class="btn small" type="submit">Aplicar filtros</button>
+</form>
+<h2>Indicadores generales</h2>
+<div class="kpi-grid">
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.total %></div><div class="kpi-label">Tickets totales registrados</div></div>
+  <div class="kpi-tile warn"><div class="kpi-value"><%= kpi.pendientes %></div><div class="kpi-label">Tickets pendientes</div></div>
+  <div class="kpi-tile ok"><div class="kpi-value"><%= kpi.cerrados %></div><div class="kpi-label">Tickets cerrados</div></div>
+  <div class="kpi-tile <%= kpi.overdue?'warn':'ok' %>"><div class="kpi-value"><%= kpi.overdue %></div><div class="kpi-label">Tickets pendientes vencidos</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.pctSLA===null?'N/D':kpi.pctSLA+'%' %></div><div class="kpi-label">Cumplimiento de SLA</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.mttrHoras===null?'N/D':kpi.mttrHoras+' h' %></div><div class="kpi-label">MTTR global</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.problemasAbiertos %></div><div class="kpi-label">Problemas abiertos / en análisis</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.problemasCerrados %></div><div class="kpi-label">Problemas cerrados</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.allSatisfaction.encuestas?kpi.allSatisfaction.porcentaje+'%':'N/D' %></div><div class="kpi-label">Satisfacción global (≥ 4/5)</div><div class="kpi-note"><%= kpi.allSatisfaction.encuestas?kpi.allSatisfaction.encuestas+' evaluaciones · promedio '+kpi.allSatisfaction.promedio+'/5':'Sin evaluaciones registradas' %></div></div>
+</div>
+<h2>Resumen de <%= new Date(Date.UTC(2020,kpi.selected.month-1,1)).toLocaleDateString('es-PE',{month:'long',timeZone:'UTC'}) %> <%= kpi.selected.year %></h2>
+<div class="kpi-grid">
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.monthCreated %></div><div class="kpi-label">Tickets generados</div></div>
+  <div class="kpi-tile ok"><div class="kpi-value"><%= kpi.monthResolved %></div><div class="kpi-label">Tickets resueltos</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.monthProblems %></div><div class="kpi-label">Problemas cerrados</div></div>
+  <div class="kpi-tile"><div class="kpi-value"><%= kpi.satisfaction.encuestas?kpi.satisfaction.porcentaje+'%':'N/D' %></div><div class="kpi-label">Satisfacción mensual</div><div class="kpi-note"><%= kpi.satisfaction.encuestas?kpi.satisfaction.encuestas+' evaluaciones · promedio '+kpi.satisfaction.promedio+'/5':'Sin evaluaciones en este periodo' %></div></div>
+</div>
+<div class="card">
+  <h3>Comparativo mensual · <%= kpi.selected.year %></h3>
+  <div class="table-wrap"><table class="monthly-table"><thead><tr><th>Mes</th><th>Tickets generados</th><th>Tickets resueltos</th><th>Problemas cerrados</th><th>Promedio satisfacción</th><th>MTTR (h)</th></tr></thead><tbody>
+  <% kpi.monthly.forEach(m=>{ %><tr><td><strong><%= m.label %></strong></td><td><%= m.creados %></td><td><%= m.resueltos %></td><td><%= m.problemas %></td><td><%= m.satisfaccion===null?'N/D':m.satisfaccion+'/5' %></td><td><%= m.mttr===null?'N/D':m.mttr %></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<div class="chart-wrap"><h3>Evolución mensual de tickets y problemas</h3><canvas id="chartMensual" height="105"></canvas></div>
+<div class="two-col"><div class="chart-wrap"><h3>Tickets por prioridad (histórico)</h3><canvas id="chartPrioridad" height="200"></canvas></div><div class="chart-wrap"><h3>Tickets por categoría (histórico)</h3><canvas id="chartCategoria" height="200"></canvas></div></div>
+<div class="card"><h3>Rendimiento del equipo de TI</h3><p class="muted">Se atribuyen los resultados al técnico actualmente asignado en cada ticket. Los tickets sin asignación no se atribuyen a un técnico.</p><div class="table-wrap"><table><thead><tr><th>Técnico</th><th>Asignados</th><th>Resueltos / cerrados</th><th>Pendientes</th><th>MTTR (h)</th><th>SLA</th></tr></thead><tbody>
+<% kpi.team.forEach(t=>{ %><tr><td><strong><%= t.nombre %></strong><br><small><%= t.area||'' %></small></td><td><%= t.asignados||0 %></td><td><%= t.resueltos||0 %></td><td><%= t.pendientes||0 %></td><td><%= t.mttr===null?'N/D':t.mttr %></td><td><%= t.sla===null?'N/D':t.sla+'%' %></td></tr><% }) %>
+<% if(!kpi.team.length){ %><tr><td colspan="6">No hay técnicos registrados.</td></tr><% } %>
+</tbody></table></div></div>
+<div class="two-col"><div class="card"><h3>Estado de problemas</h3><p>Abiertos / análisis: <strong><%= kpi.problemasAbiertos %></strong></p><p>En análisis: <strong><%= kpi.problemasAnalisis %></strong></p><p>Cerrados: <strong><%= kpi.problemasCerrados %></strong></p><a href="/reports/problems.csv">Exportar problemas CSV</a></div>
+<div class="card"><h3>Reportes descargables</h3><ul class="report-list"><li><a href="/reports/tickets.csv?year=<%= kpi.selected.year %>&month=<%= kpi.selected.month %>">Reporte mensual de tickets (CSV)</a></li><li><a href="/reports/problems.csv">Reporte de problemas (CSV)</a></li><li><a href="/reports/satisfaction.csv">Reporte de satisfacción (CSV)</a></li><li><a href="/reports/sla.csv">Reporte de cumplimiento SLA (CSV)</a></li><li><a href="/reports/team.csv">Rendimiento del equipo (CSV)</a></li><li><a href="/reports/pdf?type=tickets&year=<%= kpi.selected.year %>&month=<%= kpi.selected.month %>">Reporte mensual de tickets (PDF)</a></li><li><a href="/reports/pdf?type=problems">Reporte de problemas (PDF)</a></li><li><a href="/reports/pdf?type=satisfaction">Reporte de satisfacción (PDF)</a></li><li><a href="/reports/pdf?type=sla">Reporte de SLA (PDF)</a></li><li><a href="/reports/pdf?type=team">Rendimiento del equipo (PDF)</a></li><li><a href="/reports/pdf?year=<%= kpi.selected.year %>&month=<%= kpi.selected.month %>" target="_blank">Reporte PDF imprimible</a></li></ul></div></div>
+<div class="card"><h3>Historial reciente de evaluaciones</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Ticket</th><th>Usuario</th><th>Calificación</th><th>Comentario</th></tr></thead><tbody>
+<% kpi.surveyHistory.forEach(s=>{ %><tr><td><%= new Date(s.submitted_at).toLocaleString('es-PE') %></td><td><%= s.codigo %></td><td><%= s.nombre||'Usuario' %></td><td><strong><%= s.rating %>/5</strong></td><td><%= s.comment||'—' %></td></tr><% }) %>
+<% if(!kpi.surveyHistory.length){ %><tr><td colspan="5">Todavía no se registraron evaluaciones.</td></tr><% } %>
+</tbody></table></div></div>
+<div class="card"><h3>Elementos de configuración con más tickets</h3><div class="table-wrap"><table><thead><tr><th>CI</th><th>Nombre</th><th>Tickets asociados</th></tr></thead><tbody><% kpi.porCI.forEach(c=>{ %><tr><td><%= c.codigo %></td><td><%= c.nombre %></td><td><%= c.fallas %></td></tr><% }) %></tbody></table></div></div>
+<script src="/js/chart.min.js"></script><script>
+const mensual=<%- JSON.stringify(kpi.monthly) %>;
+new Chart(document.getElementById('chartMensual'),{type:'line',data:{labels:mensual.map(m=>m.label),datasets:[
+{label:'Generados',data:mensual.map(m=>m.creados),borderColor:'#1f3864',backgroundColor:'#1f3864'},
+{label:'Resueltos',data:mensual.map(m=>m.resueltos),borderColor:'#1e8e3e',backgroundColor:'#1e8e3e'},
+{label:'Problemas cerrados',data:mensual.map(m=>m.problemas),borderColor:'#e8a400',backgroundColor:'#e8a400'}]},options:{responsive:true,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const prioridad=<%- JSON.stringify(kpi.porPrioridad) %>;
+new Chart(document.getElementById('chartPrioridad'),{type:'doughnut',data:{labels:Object.keys(prioridad),datasets:[{data:Object.values(prioridad),backgroundColor:['#c00000','#e07b00','#d9a400','#5b8c3e']}]},options:{plugins:{legend:{position:'bottom'}}}});
+const categoria=<%- JSON.stringify(kpi.porCategoria) %>;
+new Chart(document.getElementById('chartCategoria'),{type:'bar',data:{labels:Object.keys(categoria),datasets:[{label:'Tickets',data:Object.values(categoria),backgroundColor:'#1f3864'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+<%- include('partials/footer') %>

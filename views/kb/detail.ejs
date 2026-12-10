@@ -1,0 +1,36 @@
+<%- include('../partials/header', { title: article.codigo }) %>
+<h1><%= article.codigo %> — <%= article.titulo %></h1>
+<div class="card">
+  <p><span class="tag tag-<%= article.clasificacion %>"><%= article.clasificacion %></span>
+     <span class="tag"><%= article.origen === 'automatico' ? 'Generado automáticamente' : 'Registro manual' %></span>
+     <% if (!article.revisado) { %><span class="tag tag-pend">Pendiente de revisión</span><% } %></p>
+  <p><strong>Categoría:</strong> <%= article.categoria %> &nbsp; <strong>Ocurrencias:</strong> <%= article.ocurrencias %>
+     <% if (article.ultima_ocurrencia) { %>&nbsp; <strong>Última:</strong> <%= new Date(article.ultima_ocurrencia).toLocaleDateString('es-PE') %><% } %></p>
+  <p><strong>Síntomas:</strong><br><%= article.sintomas %></p>
+  <p><strong>Causa:</strong><br><%= article.causa %></p>
+  <p><strong>Solución:</strong><br><%= article.solucion %></p>
+  <% if (article.prevencion) { %><p><strong>Prevención:</strong><br><%= article.prevencion %></p><% } %>
+  <% if (article.relacionado) { %><p><strong>Relacionado con:</strong> <%= article.relacionado %></p><% } %>
+  <% if (can('kb.write')) { %>
+  <div class="actions-row">
+    <a class="btn small" href="/kb/<%= article.id %>/editar">Editar / completar</a>
+    <% if (!article.revisado) { %><form method="POST" action="/kb/<%= article.id %>/revisar" style="display:inline"><button class="btn small secondary" type="submit">Marcar como revisado</button></form><% } %>
+  </div>
+  <% } %>
+</div>
+<div class="card">
+  <h3>Historial de incidentes (<%= historial.length %>)</h3>
+  <% if (historial.length) { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th>Ticket</th><th>Prioridad</th><th>Registro</th><th>Solución aplicada</th></tr></thead>
+    <tbody><% historial.forEach(h => { %>
+      <tr><td><%= new Date(h.fecha).toLocaleDateString('es-PE') %></td>
+        <td><a href="/tickets/<%= h.ticket_id %>"><%= h.codigo %></a><br><small><%= h.titulo %></small></td>
+        <td><span class="badge badge-<%= h.prioridad %>"><%= h.prioridad %></span></td>
+        <td><%= {creado:'Creó el artículo',actualizado:'Sumó una ocurrencia',manual:'Registro manual'}[h.accion] || h.accion %></td>
+        <td><%= h.solucion_aplicada || '—' %></td></tr>
+    <% }) %></tbody></table></div>
+  <% } else { %><p class="muted">Sin incidentes vinculados (incidencia registrada manualmente).</p><% } %>
+</div>
+<p><a href="/kb">&larr; Volver</a></p>
+<%- include('../partials/footer') %>

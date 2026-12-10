@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · SGSTI-INDRA' : 'SGSTI-INDRA' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<% if (currentUser) { %>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">SGSTI</span><span class="brand-sub">INDRA</span>
+  </div>
+  <nav class="mainnav">
+    <% if (can('dashboard')) { %><a href="/">Dashboard</a><% } %>
+    <a href="/tickets"><%= can('tickets.viewAll') ? 'Tickets' : 'Mis tickets' %></a>
+    <% if (can('problems.view')) { %><a href="/problems">Problemas</a><% } %>
+    <a href="/kb">Base de Conocimiento</a>
+    <% if (can('cmdb.view')) { %><a href="/cmdb">CMDB</a><% } %>
+  </nav>
+  <div class="userbox">
+    <span class="user-name"><%= currentUser.nombre %></span>
+    <span class="user-role"><%= ROLE_LABELS[currentUser.rol] %></span>
+    <form method="POST" action="/logout" style="display:inline">
+      <button class="btn-link" type="submit">Salir</button>
+    </form>
+  </div>
+</header>
+<% } %>
+<main class="container">

@@ -1,0 +1,19 @@
+<%- include('../partials/header', { title: 'Nuevo artículo KB' }) %>
+<h1>Nuevo artículo de Base de Conocimiento</h1>
+<div class="card">
+<form class="stacked" method="POST" action="/kb">
+  <label>Título</label><input type="text" name="titulo" required>
+  <label>Categoría</label>
+  <select name="categoria" required>
+    <option>Red</option><option>Servidor</option><option>Seguridad</option>
+    <option>Escaner</option><option>Estacion</option><option>Accesos</option><option>Software</option>
+  </select>
+  <label>Síntomas</label><textarea name="sintomas" required></textarea>
+  <label>Causa</label><textarea name="causa" required></textarea>
+  <label>Solución</label><textarea name="solucion" required></textarea>
+  <label>Prevención</label><textarea name="prevencion"></textarea>
+  <label>Relacionado (tickets/problemas/RFC)</label><input type="text" name="relacionado">
+  <button class="btn" type="submit">Guardar artículo</button>
+</form>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/header', { title: problem.codigo }) %>
+<h1><%= problem.codigo %> — <%= problem.titulo %></h1>
+<div class="card">
+  <p><strong>Estado:</strong> <span class="badge badge-estado"><%= problem.estado %></span></p>
+  <p><%= problem.descripcion %></p>
+
+  <h3>Incidentes vinculados</h3>
+  <ul>
+    <% tickets.forEach(t => { %><li><a href="/tickets/<%= t.id %>"><%= t.codigo %> — <%= t.titulo %></a></li><% }) %>
+  </ul>
+
+  <h3>Análisis de causa raíz — 5 Porqués</h3>
+  <ol>
+    <% [problem.why1, problem.why2, problem.why3, problem.why4, problem.why5].forEach(w => { if (w) { %><li><%= w %></li><% } }) %>
+  </ol>
+  <p><strong>Causa raíz:</strong> <%= problem.causa_raiz %></p>
+  <p><strong>Acción correctiva:</strong> <%= problem.accion_correctiva %></p>
+
+  <% if (kb) { %><p><strong>Artículo de conocimiento asociado:</strong> <a href="/kb/<%= kb.id %>"><%= kb.codigo %> — <%= kb.titulo %></a></p><% } %>
+
+  <h3>Historial de cambios</h3>
+  <ul class="timeline"><% history.forEach(h=>{ %><li><div class="t-time"><%= new Date(h.fecha).toLocaleString('es-PE') %> · <%= h.usuario %></div><div class="t-action"><%= h.accion %></div><% if(h.detalle){ %><div><%= h.detalle %></div><% } %></li><% }) %></ul>
+  <% if (can('problems.write')) { %>
+  <form method="POST" action="/problems/<%= problem.id %>/estado">
+    <label>Actualizar estado</label>
+    <select name="estado">
+      <% ['Abierto','En análisis','Error Conocido','Cerrado'].forEach(e => { %>
+        <option value="<%= e %>" <%= problem.estado===e?'selected':'' %>><%= e %></option>
+      <% }) %>
+    </select>
+    <button class="btn small" type="submit">Actualizar</button>
+  </form>
+  <% } %>
+</div>
+<p><a href="/problems">&larr; Volver</a></p>
+<%- include('../partials/footer') %>

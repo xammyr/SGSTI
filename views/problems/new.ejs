@@ -1,0 +1,31 @@
+<%- include('../partials/header', { title: 'Nuevo problema' }) %>
+<h1>Registrar nuevo problema</h1>
+<p class="muted">RF11 — Agrupe incidentes recurrentes y documente el análisis de causa raíz (técnica de los 5 Porqués).</p>
+<div class="card">
+<form class="stacked" method="POST" action="/problems">
+  <label>Título del problema</label>
+  <input type="text" name="titulo" required>
+  <label>Descripción</label>
+  <textarea name="descripcion" required></textarea>
+
+  <label>Incidentes relacionados</label>
+  <select name="ticket_ids" multiple size="6">
+    <% tickets.forEach(t => { %><option value="<%= t.id %>"><%= t.codigo %> — <%= t.titulo %></option><% }) %>
+  </select>
+
+  <h3>Análisis de causa raíz — 5 Porqués</h3>
+  <label>1. ¿Por qué?</label><input type="text" name="why1">
+  <label>2. ¿Por qué?</label><input type="text" name="why2">
+  <label>3. ¿Por qué?</label><input type="text" name="why3">
+  <label>4. ¿Por qué?</label><input type="text" name="why4">
+  <label>5. ¿Por qué?</label><input type="text" name="why5">
+
+  <label>Causa raíz identificada</label>
+  <textarea name="causa_raiz"></textarea>
+  <label>Acción correctiva propuesta (RFC / mejora)</label>
+  <textarea name="accion_correctiva"></textarea>
+
+  <button class="btn" type="submit">Guardar problema</button>
+</form>
+</div>
+<%- include('../partials/footer') %>

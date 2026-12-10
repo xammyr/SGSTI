@@ -1,0 +1,58 @@
+<%- include('../partials/header', { title: 'Tickets' }) %>
+<h1>Tickets — Incidentes y Solicitudes</h1>
+<p><a class="btn" href="/tickets/nuevo">+ Registrar nuevo ticket</a></p>
+<form class="filter-panel filters" method="GET" action="/tickets">
+  <input type="hidden" name="agrupar" value="<%= agrupar %>">
+  <label>Estado <select name="estado"><option value="">Todos</option><% ['Abierto','Asignado','Escalado','Resuelto','Cerrado'].forEach(e=>{ %><option value="<%= e %>" <%= filtros.estado===e?'selected':'' %>><%= e %></option><% }) %></select></label>
+  <label>Prioridad <select name="prioridad"><option value="">Todas</option><% ['P1','P2','P3','P4'].forEach(p=>{ %><option value="<%= p %>" <%= filtros.prioridad===p?'selected':'' %>><%= p %></option><% }) %></select></label>
+  <label>Técnico <select name="tecnico"><option value="">Todos</option><% tecnicos.forEach(t=>{ %><option value="<%= t.id %>" <%= String(filtros.tecnico||'')===String(t.id)?'selected':'' %>><%= t.nombre %></option><% }) %></select></label>
+  <label>Desde <input type="date" name="desde" value="<%= filtros.desde||'' %>"></label>
+  <label>Hasta <input type="date" name="hasta" value="<%= filtros.hasta||'' %>"></label>
+  <button class="btn small" type="submit">Filtrar</button><a class="btn small secondary" href="/tickets">Limpiar</a>
+</form>
+<% const qs = Object.entries(filtros).filter(([k,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&'); %>
+<div class="view-switch">
+  <span class="muted">Agrupar por:</span>
+  <a class="chip <%= agrupar==='categoria'?'chip-active':'' %>" href="/tickets?agrupar=categoria<%= qs?'&'+qs:'' %>">Categoría y nivel</a>
+  <a class="chip <%= agrupar==='nivel'?'chip-active':'' %>" href="/tickets?agrupar=nivel<%= qs?'&'+qs:'' %>">Nivel</a>
+  <a class="chip <%= agrupar==='lista'?'chip-active':'' %>" href="/tickets?agrupar=lista<%= qs?'&'+qs:'' %>">Lista plana</a>
+  <span class="muted small-note">Crítico = P1 y P2 · Medio = P3 · Bajo = P4</span>
+</div>
+
+<% if (matriz.length) { %>
+<div class="table-wrap matrix-wrap"><table class="matrix">
+  <thead><tr><th>Categoría</th><% NIVELES.forEach(n => { %><th class="nivel-head nivel-<%= n %>"><%= n %></th><% }) %><th>Total</th></tr></thead>
+  <tbody>
+  <% matriz.forEach(f => { %><tr><td><strong><%= f.categoria %></strong></td><% NIVELES.forEach(n => { %><td class="num"><%= f.niveles[n].length || '·' %></td><% }) %><td class="num"><strong><%= f.total %></strong></td></tr><% }) %>
+  <tr class="matrix-total"><td>Total</td><% NIVELES.forEach(n => { %><td class="num"><%= totalesNivel[n].length %></td><% }) %><td class="num"><%= tickets.length %></td></tr>
+  </tbody></table></div>
+<% } %>
+
+<% if (agrupar === 'categoria') { %>
+  <% matriz.forEach(f => { %>
+  <details class="group" open>
+    <summary><span class="group-title"><%= f.categoria %></span><span class="group-count"><%= f.total %></span></summary>
+    <% NIVELES.forEach(n => { if (!f.niveles[n].length) return; %>
+    <h4 class="subgroup nivel-<%= n %>"><%= n %> <span class="group-count"><%= f.niveles[n].length %></span></h4>
+    <div class="table-wrap"><table><%- include('_thead') %><tbody>
+      <% f.niveles[n].forEach(t => { %><%- include('_row', { t }) %><% }) %>
+    </tbody></table></div>
+    <% }) %>
+  </details>
+  <% }) %>
+<% } else if (agrupar === 'nivel') { %>
+  <% NIVELES.forEach(n => { if (!totalesNivel[n].length) return; %>
+  <details class="group" open>
+    <summary><span class="group-title nivel-<%= n %>"><%= n %></span><span class="group-count"><%= totalesNivel[n].length %></span></summary>
+    <div class="table-wrap"><table><%- include('_thead') %><tbody>
+      <% totalesNivel[n].forEach(t => { %><%- include('_row', { t }) %><% }) %>
+    </tbody></table></div>
+  </details>
+  <% }) %>
+<% } else { %>
+<div class="table-wrap"><table><%- include('_thead') %><tbody>
+  <% tickets.forEach(t => { %><%- include('_row', { t }) %><% }) %>
+</tbody></table></div>
+<% } %>
+<% if (!tickets.length) { %><div class="card"><p>No se encontraron tickets con los filtros seleccionados.</p></div><% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('../partials/header', { title: 'CMDB' }) %>
+<h1>CMDB — Elementos de Configuración</h1>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Responsable</th><th>Estado</th><th>Servicio</th><th>N.º tickets</th><th></th></tr></thead>
+  <tbody>
+    <% cis.forEach(c => { %>
+    <tr>
+      <td><%= c.codigo %></td><td><%= c.nombre %></td><td><%= c.tipo %></td>
+      <td><%= c.responsable %></td><td><%= c.estado %></td><td><%= c.servicio %></td>
+      <td><%= c.fallas %></td><td><a href="/cmdb/<%= c.id %>">Ver</a></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

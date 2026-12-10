@@ -1,0 +1,142 @@
+<%- include('../partials/header', { title: ticket.codigo }) %>
+<h1><%= ticket.codigo %> — <%= ticket.titulo %></h1>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Datos del ticket</h3>
+    <p><strong>Tipo:</strong> <%= ticket.tipo %> &nbsp; <strong>Categoría:</strong> <%= ticket.categoria %></p>
+    <p><strong>Descripción:</strong><br><%= ticket.descripcion %></p>
+    <p><strong>Impacto / Urgencia:</strong> <%= ticket.impacto %> / <%= ticket.urgencia %>
+       &rarr; <span class="badge badge-<%= ticket.prioridad %>"><%= ticket.prioridad %></span> <span class="tag nivel-<%= ticket.nivel %>">Nivel <%= ticket.nivel %></span></p>
+    <p><strong>Estado:</strong> <span class="badge badge-estado <%= ticket.estado %>"><%= ticket.estado %></span>
+       &nbsp; <strong>Nivel actual:</strong> <%= ticket.nivel_actual %></p>
+    <p><strong>CI afectado:</strong> <%= ci ? (ci.codigo + ' — ' + ci.nombre) : 'No aplica' %></p>
+    <% if (ticket.solucion) { %><p><strong>Solución aplicada:</strong><br><%= ticket.solucion %></p><% } %>
+  </div>
+
+  <div class="card">
+    <h3>Control de SLA</h3>
+    <p><span class="sla-dot sla-<%= ticket.sla.code %>"></span><span class="sla-label"><%= ticket.sla.label %></span></p>
+    <p class="muted">Creado: <%= new Date(ticket.created_at).toLocaleString('es-PE') %></p>
+    <p class="muted">Límite de respuesta: <%= new Date(ticket.response_due_at).toLocaleString('es-PE') %></p>
+    <p class="muted">Límite de resolución: <%= new Date(ticket.resolution_due_at).toLocaleString('es-PE') %></p>
+    <% if (ticket.responded_at) { %><p class="muted">Respondido: <%= new Date(ticket.responded_at).toLocaleString('es-PE') %></p><% } %>
+    <% if (ticket.resolved_at) { %><p class="muted">Resuelto: <%= new Date(ticket.resolved_at).toLocaleString('es-PE') %></p><% } %>
+    <% if (ticket.closed_at) { %><p class="muted">Cerrado: <%= new Date(ticket.closed_at).toLocaleString('es-PE') %></p><% } %>
+
+    <% if (kbSugeridos.length) { %>
+      <h3>Artículos KB sugeridos</h3>
+      <ul>
+        <% kbSugeridos.forEach(k => { %><li><a href="/kb/<%= k.id %>"><%= k.codigo %> — <%= k.titulo %></a></li><% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<% if (can('tickets.manage') && !['Resuelto','Cerrado'].includes(ticket.estado)) { %>
+<div class="card">
+  <h3>Acciones</h3>
+  <div class="two-col">
+    <form class="stacked" method="POST" action="/tickets/<%= ticket.id %>/asignar">
+      <label>Asignar a técnico (N1/N2/Especialista)</label>
+      <select name="tecnico_id" required>
+        <% tecnicos.forEach(t => { %><option value="<%= t.id %>"><%= t.nombre %> — <%= t.area %></option><% }) %>
+      </select>
+      <button class="btn small" type="submit">Asignar</button>
+    </form>
+
+    <form class="stacked" method="POST" action="/tickets/<%= ticket.id %>/escalar">
+      <label>Escalar a nivel</label>
+      <select name="nivel" required>
+        <option value="N2">N2 (Infraestructura/Red o Aplicaciones)</option>
+        <option value="Especialista">Especialista en Seguridad</option>
+        <option value="Proveedor">Proveedor externo (N3)</option>
+      </select>
+      <select name="tecnico_id">
+        <option value="">(mantener técnico asignado)</option>
+        <% tecnicos.forEach(t => { %><option value="<%= t.id %>"><%= t.nombre %></option><% }) %>
+      </select>
+      <label>Motivo del escalamiento</label>
+      <input type="text" name="motivo">
+      <button class="btn small secondary" type="submit">Escalar</button>
+    </form>
+  </div>
+
+  <form class="stacked" method="POST" action="/tickets/<%= ticket.id %>/resolver" style="margin-top:16px">
+    <label>Registrar solución y marcar como Resuelto</label>
+    <textarea name="solucion" required placeholder="Describa la acción tomada para resolver el ticket"></textarea>
+    <% if (ticket.tipo === 'incidente') { %>
+    <label>Base de Conocimiento</label>
+    <select name="kb_id">
+      <option value="">Automático: crear o actualizar el artículo de esta incidencia</option>
+      <% kbCandidatos.forEach(k => { %><option value="<%= k.id %>">Sumar al artículo existente: <%= k.codigo %> — <%= k.titulo %></option><% }) %>
+    </select>
+    <% } %>
+    <button class="btn small" type="submit">Marcar como resuelto</button>
+  </form>
+</div>
+<% } else if (can('tickets.close') && ticket.estado === 'Resuelto') { %>
+<div class="card">
+  <h3>Cierre</h3>
+  <form method="POST" action="/tickets/<%= ticket.id %>/cerrar">
+    <button class="btn" type="submit">Validar con el usuario y cerrar ticket</button>
+  </form>
+</div>
+<% } %>
+
+<% if (ticket.tipo === 'incidente' && (kbVinculados.length || (can('kb.write') && ['Resuelto','Cerrado'].includes(ticket.estado)))) { %>
+<div class="card">
+  <h3>Base de Conocimiento</h3>
+  <% if (kbVinculados.length) { %>
+  <ul>
+    <% kbVinculados.forEach(k => { %><li><a href="/kb/<%= k.id %>"><%= k.codigo %> — <%= k.titulo %></a>
+      <span class="tag tag-<%= k.clasificacion %>"><%= k.clasificacion %></span>
+      <small class="muted">· <%= {creado:'artículo creado automáticamente',actualizado:'ocurrencia sumada (total ' + k.ocurrencias + ')',manual:'registro manual'}[k.accion] || k.accion %></small></li><% }) %>
+  </ul>
+  <% } else { %><p class="muted">Este incidente no está vinculado a ningún artículo.</p>
+  <p><a class="btn small secondary" href="/kb/nuevo?ticket=<%= ticket.id %>">Registrar manualmente en la KB</a></p><% } %>
+</div>
+<% } %>
+
+<% if (ticket.satisfaction_rating) { %>
+<div class="card">
+  <h3>Evaluación de satisfacción</h3>
+  <p><strong><%= ticket.satisfaction_rating %>/5</strong> — <%= ['','Muy insatisfecho','Insatisfecho','Neutral','Satisfecho','Muy satisfecho'][ticket.satisfaction_rating] %></p>
+  <% if (ticket.satisfaction_comment) { %><p><%= ticket.satisfaction_comment %></p><% } %>
+</div>
+<% } else if (ticket.solicitante_id === currentUser.id && ['Resuelto','Cerrado'].includes(ticket.estado)) { %>
+<div class="card">
+  <h3>Encuesta de satisfacción</h3>
+  <p class="muted">Califique la atención recibida para alimentar el indicador de satisfacción del dashboard.</p>
+  <form class="stacked" method="POST" action="/tickets/<%= ticket.id %>/satisfaccion">
+    <label>¿Qué tan satisfecho está con la atención?</label>
+    <select name="satisfaction_rating" required>
+      <option value="">Seleccione una calificación</option>
+      <option value="5">5 — Muy satisfecho</option>
+      <option value="4">4 — Satisfecho</option>
+      <option value="3">3 — Neutral</option>
+      <option value="2">2 — Insatisfecho</option>
+      <option value="1">1 — Muy insatisfecho</option>
+    </select>
+    <label>Comentario (opcional)</label>
+    <textarea name="satisfaction_comment" placeholder="Comparta un comentario breve sobre la atención"></textarea>
+    <button class="btn small" type="submit">Enviar calificación</button>
+  </form>
+</div>
+<% } %>
+
+<div class="card">
+  <h3>Bitácora de seguimiento</h3>
+  <ul class="timeline">
+    <% logs.forEach(l => { %>
+    <li>
+      <div class="t-time"><%= new Date(l.fecha).toLocaleString('es-PE') %> · <%= l.usuario %></div>
+      <div class="t-action"><%= l.accion %></div>
+      <% if (l.detalle) { %><div><%= l.detalle %></div><% } %>
+    </li>
+    <% }) %>
+  </ul>
+</div>
+
+<p><a href="/tickets">&larr; Volver al listado de tickets</a></p>
+<%- include('../partials/footer') %>

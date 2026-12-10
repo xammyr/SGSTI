@@ -1,0 +1,25 @@
+<%- include('partials/header', { title: 'Ingresar' }) %>
+<div class="login-wrap">
+  <div class="card">
+    <h1 style="font-size:18px;border:none;padding:0">SGSTI-INDRA</h1>
+    <p class="muted" style="margin-top:-8px">Sistema de Gestión de Servicios de TI y Service Desk — Indra Perú S.A.</p>
+    <% if (error) { %><div class="error-msg"><%= error %></div><% } %>
+    <form class="stacked" method="POST" action="/login">
+      <label>Usuario</label>
+      <input type="text" name="usuario" required autofocus>
+      <label>Contraseña</label>
+      <input type="password" name="password" required>
+      <button class="btn" type="submit" style="width:100%">Ingresar</button>
+    </form>
+    <div class="hint-users">
+      <strong>Usuarios de demostración:</strong><br>
+      david / david123 — Service Desk (N1)<br>
+      cfajardo / cfajardo123 — N2 Red/Infraestructura<br>
+      ccordero / ccordero123 — Especialista Seguridad<br>
+      diogo / diogo123 — N2 Procesos y Aplicaciones<br>
+      steven / steven123 — Administrador / Responsable TI<br>
+      operador / operador123 — Usuario final
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

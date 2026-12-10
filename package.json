@@ -1,0 +1,22 @@
+{
+  "name": "sgsti-indra",
+  "version": "1.1.0",
+  "description": "SGSTI-INDRA: Sistema de Gestión de Servicios de TI y Service Desk (Indra Perú S.A.)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.js",
+    "test": "node --test --test-reporter=spec test/sgsti.test.js",
+    "kb:backfill": "node scripts/backfill-kb.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0"
+  }
+}

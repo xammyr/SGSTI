@@ -1,0 +1,28 @@
+<%- include('../partials/header', { title: edit ? 'Editar ' + article.codigo : 'Nueva incidencia en la KB' }) %>
+<h1><%= edit ? 'Editar ' + article.codigo : 'Registrar incidencia nueva o excepcional' %></h1>
+<% if (!edit) { %><p class="muted">Use este formulario para incidencias que no se generaron automáticamente: eventos nuevos, excepcionales o atendidos fuera del sistema. Los incidentes resueltos en tickets se registran solos en la KB.</p><% } %>
+<% if (error) { %><div class="alert"><%= error %></div><% } %>
+<div class="card">
+<form class="stacked" method="POST" action="<%= edit ? '/kb/' + article.id + '/editar' : '/kb' %>">
+  <label>Título</label><input type="text" name="titulo" required maxlength="140" value="<%= article.titulo %>">
+  <div class="two-col">
+    <div><label>Categoría</label>
+      <select name="categoria" required><% categorias.forEach(c => { %><option <%= article.categoria === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+    <div><label>Tipo de incidencia</label>
+      <select name="clasificacion" required><% clasificaciones.forEach(c => { %><option <%= article.clasificacion === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+  </div>
+  <% if (!edit) { %>
+  <label>Incidente resuelto asociado (opcional)</label>
+  <select name="ticket_id"><option value="">(ninguno: incidencia atendida fuera del sistema)</option>
+    <% incidentes.forEach(i => { %><option value="<%= i.id %>" <%= String(article.ticket_id) === String(i.id) ? 'selected' : '' %>><%= i.codigo %> — <%= i.titulo %></option><% }) %></select>
+  <% } %>
+  <label>Síntomas</label><textarea name="sintomas" required><%= article.sintomas %></textarea>
+  <label>Causa</label><textarea name="causa" required><%= article.causa %></textarea>
+  <label>Solución</label><textarea name="solucion" required><%= article.solucion %></textarea>
+  <label>Prevención</label><textarea name="prevencion"><%= article.prevencion || '' %></textarea>
+  <label>Relacionado (tickets/problemas/RFC)</label><input type="text" name="relacionado" value="<%= article.relacionado || '' %>">
+  <button class="btn" type="submit"><%= edit ? 'Guardar y marcar como revisado' : 'Guardar artículo' %></button>
+</form>
+</div>
+<p><a href="<%= edit ? '/kb/' + article.id : '/kb' %>">&larr; Volver</a></p>
+<%- include('../partials/footer') %>

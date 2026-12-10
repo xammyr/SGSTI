@@ -1,0 +1,47 @@
+> sgsti-indra@1.1.0 test
+> node --test --test-reporter=spec test/sgsti.test.js
+Seed completado correctamente.
+Usuarios demo (usuario / password):
+ david / david123          (Service Desk - N1)
+ cfajardo / cfajardo123    (N2 - Infraestructura y Red)
+ ccordero / ccordero123    (Especialista - Seguridad)
+ diogo / diogo123          (N2 - Procesos y Aplicaciones)
+ steven / steven123        (Administrador - Responsable TI)
+ operador / operador123    (Usuario final)
+(node:863) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CP01 Autenticación: credenciales válidas e inválidas (161.396253ms)
+✔ CP02 RF01/RF02 Registrar y categorizar un incidente (70.541122ms)
+✔ CP03 RF03 Prioridad automática: las 9 combinaciones Impacto x Urgencia (0.369195ms)
+✔ CP04 Tiempos límite del SLA por prioridad (15/120, 30/240, 60/480, 240/1440 min) (0.328883ms)
+✔ CP05 RF07 Semáforo SLA: Dentro / Próximo a vencer / Incumplido (0.326528ms)
+✔ CP06 RF04 Asignar técnico (48.14396ms)
+✔ CP07 RF05 Escalar a N2 / Especialista con registro en bitácora (49.631764ms)
+✔ CP08 Ciclo completo: registrar → resolver → cerrar (con bitácora) (53.481935ms)
+✔ CP09 RF08 Registrar solicitud de servicio (código SOL-) (38.084467ms)
+✔ CP10 RF06/RF09 Registrar artículo KB y consultarlo por palabra clave (49.242029ms)
+✔ CP11 RF11 Registrar problema con análisis de 5 Porqués y vínculo a incidentes (32.734092ms)
+✔ CP12 RF12 Vínculo ticket ↔ CI de la CMDB e historial por activo (37.569451ms)
+✔ CP13 RF10 Dashboard muestra KPI calculados desde la BD (37.935941ms)
+✔ CP14 Roles: el usuario final solo ve sus tickets y no accede a gestión (38.101212ms)
+✔ CP15 Roles: solo Service Desk y Administrador pueden cerrar tickets; sin sesión se redirige a login (24.005276ms)
+✔ CP16 Encuesta: solo solicitante, ticket resuelto, rating válido y registro histórico (65.834659ms)
+✔ CP17 Filtros de tickets y permisos de reportes (75.800539ms)
+✔ CP18 Problemas: historial de creación y cambios de estado (40.161387ms)
+✔ CP19 Reportes CSV especializados disponibles (30.424727ms)
+✔ CP20 KB automática: al resolver un incidente se crea un artículo vinculado y pendiente de revisión (36.665424ms)
+✔ CP21 KB automática: un incidente repetido suma una ocurrencia sin duplicar el artículo (51.267599ms)
+✔ CP22 KB automática: las solicitudes no generan artículos y resolver dos veces no duplica (46.411486ms)
+✔ CP23 KB automática: se puede sumar la ocurrencia a un artículo existente elegido a mano (35.222127ms)
+✔ CP24 KB manual: registrar incidencia excepcional, validar datos y evitar duplicados (56.954733ms)
+✔ CP25 KB manual: precargar desde un ticket y completar/revisar un artículo automático (39.787452ms)
+✔ CP26 Agrupación de tickets: Crítico = P1-P2, Medio = P3, Bajo = P4, por categoría y por nivel (67.014229ms)
+✔ CP27 KB: listado agrupado por categoría con filtros de origen, tipo y pendientes (39.02046ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1595.479723

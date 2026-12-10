@@ -1,0 +1,33 @@
+<%- include('../partials/header', { title: 'Base de Conocimiento' }) %>
+<h1>Base de Conocimiento (KB)</h1>
+<p class="muted">Cada incidente resuelto crea o actualiza un artículo automáticamente. Las incidencias nuevas o excepcionales se registran manualmente.</p>
+<div class="kb-summary">
+  <span class="chip"><strong><%= resumen.total %></strong> artículos</span>
+  <span class="chip"><strong><%= resumen.automaticos || 0 %></strong> automáticos</span>
+  <span class="chip"><strong><%= resumen.manuales || 0 %></strong> manuales</span>
+  <span class="chip chip-warn"><strong><%= resumen.pendientes || 0 %></strong> pendientes de revisión</span>
+</div>
+<% if (can('kb.write')) { %><p><a class="btn" href="/kb/nuevo">+ Registrar incidencia nueva / excepcional</a></p><% } %>
+<form class="filter-panel filters" method="GET" action="/kb">
+  <label>Buscar <input type="text" name="q" value="<%= q %>" placeholder="Palabra clave, categoría…"></label>
+  <label>Origen <select name="origen"><option value="">Todos</option><option value="automatico" <%= filtros.origen==='automatico'?'selected':'' %>>Automático</option><option value="manual" <%= filtros.origen==='manual'?'selected':'' %>>Manual</option></select></label>
+  <label>Tipo <select name="clasificacion"><option value="">Todos</option><% ['Nueva','Excepcional','Recurrente'].forEach(c=>{ %><option <%= filtros.clasificacion===c?'selected':'' %>><%= c %></option><% }) %></select></label>
+  <label><span>Revisión</span><select name="pendientes"><option value="">Todos</option><option value="1" <%= filtros.pendientes==='1'?'selected':'' %>>Solo pendientes</option></select></label>
+  <button class="btn small" type="submit">Filtrar</button><a class="btn small secondary" href="/kb">Limpiar</a>
+</form>
+<% grupos.forEach(g => { %>
+<details class="group" open>
+  <summary><span class="group-title"><%= g.categoria %></span><span class="group-count"><%= g.items.length %></span></summary>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Código</th><th>Título</th><th>Tipo</th><th>Origen</th><th>Ocurrencias</th><th></th></tr></thead>
+    <tbody>
+    <% g.items.forEach(a => { %>
+    <tr><td><strong><%= a.codigo %></strong></td><td><%= a.titulo %><% if (!a.revisado) { %> <span class="tag tag-pend">Pendiente de revisión</span><% } %></td>
+      <td><span class="tag tag-<%= a.clasificacion %>"><%= a.clasificacion %></span></td>
+      <td><%= a.origen === 'automatico' ? 'Automático' : 'Manual' %></td><td><%= a.ocurrencias %></td><td><a href="/kb/<%= a.id %>">Ver</a></td></tr>
+    <% }) %>
+    </tbody></table></div>
+</details>
+<% }) %>
+<% if (!grupos.length) { %><div class="card"><p>No se encontraron artículos con los filtros seleccionados.</p></div><% } %>
+<%- include('../partials/footer') %>
